@@ -11,6 +11,7 @@ const ton = (f, f2, d, v, typ = 'square', o = 0) => { if (!ac || ticho) return; 
 const sum = (d, v, f1, f2) => { if (!ac || ticho) return; const t = ac.currentTime, n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), q = b.getChannelData(0); for (let i = 0; i < n; i++) q[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), p = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = b; p.type = 'bandpass'; p.Q.value = 1.4; p.frequency.setValueAtTime(f1, t); p.frequency.exponentialRampToValueAtTime(f2, t + d); a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(v, t + d * .3); a.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(p).connect(a).connect(hl); s.start(t); };
 const Z = { krok: r => ton([620, 740, 490, 555][r], 0, .04, .07, 'triangle'), chyt() { ton(880, 1320, .09, .2, 'triangle'); ton(1320, 1760, .12, .16, 'triangle', .07); }, hod() { ton(300, 720, .12, .1, 'triangle'); sum(.6, .35, 2600, 700); },
   pad() { ton(520, 90, .38, .3, 'sawtooth'); ton(110, 50, .25, .5, 'sine', .36); }, haf() { for (const o of [0, .16]) { ton(420, 190, .1, .22, 'sawtooth', o); ton(210, 120, .1, .25, 'square', o); } }, mnau() { ton(520, 860, .16, .13, 'sawtooth'); ton(860, 430, .32, .13, 'sawtooth', .15); },
+  smiech() { for (let i = 0; i < 9; i++) { const f = 760 - (i % 5) * 55; ton(f, f * .68, .085, .17, 'sawtooth', .4 + i * .145 + (i > 4 ? .12 : 0)); ton(f * 1.5, f, .06, .06, 'square', .4 + i * .145 + (i > 4 ? .12 : 0)); } },
   bonus() { [523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, 0, .16, .2, 'triangle', i * .09)); }, koniec() { [440, 392, 349, 262].forEach((f, i) => ton(f, f * .97, .28, .22, 'square', i * .24)); }, start() { [392, 523, 659].forEach((f, i) => ton(f, 0, .1, .18, 'triangle', i * .09)); } };
 // --- scéna: jednotky, zem = 0, hore kladné; smery 0 ľavo hore, 1 pravo hore, 2 ľavo dole, 3 pravo dole ---
 const SX = [-1, 1, -1, 1], KOS = [470, 470, 205, 205], SILL = [640, 640, 370, 370], X0 = 535, X1 = 305, KX = 262, KROKOV = 5;
@@ -44,14 +45,15 @@ function pozadie() {
 }
 // --- stav hry ---
 let st = 'menu', B = false, sc = 0, tr = 0, pos = 2, ted = [], cas = 0, akum = 0, takt = 0, odHodu = 99, dalsi = 0, volno = 3, pauza = 0, pada = null, chyt = 0, chytTed = 0, smutok = 0, macka = { r: 0, y: 0, hod: 0 }, pes = 0, pesY = 0, pesT = 9, vlaj = null, demo = 0, hviezdy = [];
+let smeje = 0; // ako dlho sa už Škraba vysmieva
 let ruka = { x: -KX, y: KOS[2] }, naklon = -1;
 const rychlost = () => { const eff = Math.floor(sc / 100) * 65 + sc % 100; return Math.max(.066, .15 * Math.exp(-eff / 210)) * (B ? .85 : 1) * (st === 'menu' ? 1.1 : 1); };
 const naraz = () => st === 'menu' ? 2 : Math.min(6, 1 + (sc >= 2) + (sc >= 9) + (sc >= 28) + (sc >= 60) + Math.floor(sc / 120) + (B ? 1 : 0));
 function vyberSmer() { const m = [0, 1, 2, 3].filter(r => (B || st === 'menu' || r !== volno) && !(r === dalsi && Math.random() < .75)); dalsi = m[Math.random() * m.length | 0]; }
 // na mobile celá obrazovka naležato (kde to prehliadač dovolí)
 function naSirku() { if (!matchMedia('(pointer:coarse)').matches) return; const d = document.documentElement; try { const p = d.requestFullscreen && !document.fullscreenElement ? d.requestFullscreen() : Promise.resolve(); Promise.resolve(p).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch (e) {} }
-function nova(b) { B = b; sc = 0; tr = 0; ted = []; akum = 0; takt = 0; odHodu = 99; pauza = .9; pada = null; chytTed = 0; smutok = 0; pes = 0; pesT = rnd(9, 15); volno = Math.random() * 4 | 0; hviezdy = []; st = 'hra'; vyberSmer(); vlaj = ['Chytaj Tedyho!', 1.8]; $('menu').classList.add('skry'); $('okno').classList.add('skry'); $('ovl').classList.remove('skry'); $('pa').classList.remove('skry'); Z.start(); }
-function domov() { st = 'menu'; B = false; sc = 0; tr = 0; ted = []; pada = null; pauza = .5; pes = 0; pesT = 6; vlaj = null; $('okno').classList.add('skry'); $('menu').classList.remove('skry'); $('ovl').classList.add('skry'); $('pa').classList.add('skry'); }
+function nova(b) { B = b; sc = 0; tr = 0; ted = []; akum = 0; takt = 0; odHodu = 99; pauza = .9; pada = null; chytTed = 0; smutok = 0; pes = 0; pesT = rnd(9, 15); volno = Math.random() * 4 | 0; hviezdy = []; st = 'hra'; document.body.classList.add('hra'); vyberSmer(); vlaj = ['Chytaj Tedyho!', 1.8]; $('menu').classList.add('skry'); $('okno').classList.add('skry'); $('ovl').classList.remove('skry'); $('pa').classList.remove('skry'); Z.start(); }
+function domov() { document.body.classList.remove('hra'); st = 'menu'; B = false; sc = 0; tr = 0; ted = []; pada = null; pauza = .5; pes = 0; pesT = 6; vlaj = null; $('okno').classList.add('skry'); $('menu').classList.remove('skry'); $('ovl').classList.add('skry'); $('pa').classList.add('skry'); novaVerzia(); }
 function smer(r) { if (st !== 'hra') return; pos = r; }
 const kluc = () => B ? 'najB' : 'najA';
 function okno(n, s, t, b, f) { $('on').textContent = n; $('os').textContent = s; $('ot').textContent = t; $('o1').textContent = b; $('o1').onclick = f; $('okno').classList.remove('skry'); $('ovl').classList.add('skry'); $('pa').classList.add('skry'); }
@@ -67,7 +69,7 @@ function chytil(t) {
   if (sc === 200 || sc % 500 === 0) { vlaj = [tr ? 'Krížiky sú preč!' : 'Super! ' + sc + ' bodov!', 2.2]; tr = 0; Z.bonus(); } else if (sc % 100 === 0) { vlaj = [sc + ' bodov!', 1.8]; Z.bonus(); }
 }
 function pustil(t) {
-  ted = []; pada = { r: t.r, t: 0, pol: pes > 0 }; smutok = 1.9; pauza = 1.95; Z.pad(); if (st === 'menu') { return; }
+  ted = []; pada = { r: t.r, t: 0, pol: pes > 0 }; smutok = 1.9; pauza = 2.25; if (st === 'menu') return; Z.pad(); Z.smiech();
   tr += pada.pol ? 1 : 2; if (pada.pol) Z.haf(); volno = Math.random() * 4 | 0; vyberSmer();
 }
 function krok(dt) {
@@ -78,10 +80,11 @@ function krok(dt) {
   const k = 1 - Math.exp(-dt * 26), cx = SX[pos] * KX, cy = KOS[pos]; ruka.x += (cx - ruka.x) * k; ruka.y += (cy - ruka.y) * k; naklon += (SX[pos] - naklon) * k;
   chyt = Math.max(0, chyt - dt); chytTed = Math.max(0, chytTed - dt); smutok = Math.max(0, smutok - dt); if (vlaj && (vlaj[1] -= dt) <= 0) vlaj = null;
   pesY += ((pes > 0 ? 1 : 0) - pesY) * (1 - Math.exp(-dt * 9));
-  if (pada) { pada.t += dt; if (pada.t > 1.9) { pada = null; if (tr >= 6 && st === 'hra') { koniec(); return; } } }
+  if (pada) { pada.t += dt; if (pada.t > 2.2) { pada = null; if (tr >= 6 && st === 'hra') { koniec(); return; } } }
   // mačka sa presúva k oknu, z ktorého bude hádzať
   macka.hod = Math.max(0, macka.hod - dt);
-  if (macka.r !== dalsi && macka.hod <= 0) { macka.y -= dt * 9; if (macka.y <= 0) { macka.y = 0; macka.r = dalsi; } } else macka.y = Math.min(1, macka.y + dt * 9);
+  const okn = pada ? pada.r : st === 'koniec' ? macka.r : dalsi; smeje = pada ? (macka.r === pada.r && pada.t > .3 ? smeje + dt : 0) : st === 'koniec' ? smeje + dt : 0;
+  if (macka.r !== okn && macka.hod <= 0) { macka.y -= dt * 9; if (macka.y <= 0) { macka.y = 0; macka.r = okn; } } else macka.y = Math.min(1, macka.y + dt * 9);
   if (st === 'koniec') return;
   for (const t of ted) if (t.k > KROKOV) { t.e = Math.min(1, t.e + dt * 11); t.okno += dt; if (pos === t.r) { chytil(t); break; } if (t.okno > .13) { pustil(t); break; } }
   if (pauza > 0) { pauza -= dt; return; }
@@ -116,10 +119,13 @@ function sviist(r, x, y, sklon, sila) { // ceruzkové čiarky za Tedym
 const chvej = n => (Math.sin(vyr * 12.9 + n * 7.3) * .5); // jemné „ručne kreslené“ chvenie
 function tedy(x, y, rot, m = 1, sx = 1, sy = 1) { const im = I.tedy, w = im.width * .62 * m, h = im.height * .62 * m; g.save(); g.translate(x, -y); g.rotate(rot + chvej(x) * .04); g.scale(sx, sy); g.drawImage(im, -w * .48, -h * .5, w, h); g.restore(); }
 function kresliMacku() {
-  const r = macka.r, e = SX[r], y = macka.y; if (y <= 0) return; const s = .6, im = I.skraba, w = im.width * s, h = im.height * s, base = SILL[r] - 2;
-  g.save(); g.scale(e, 1); g.beginPath(); g.rect(300, -base - 400, 520, 402); g.clip(); g.translate(436, -base + (1 - y) * 230); g.rotate(-macka.hod * 1.6 + chvej(1) * .02);
+  const r = macka.r, e = SX[r], y = macka.y; if (y <= 0) return; const sm = smeje > 0, sk = sm ? Math.abs(Math.sin(cas * 13)) : 0, s = sm ? .72 : .6, im = sm ? (sk > .45 ? I.smiech1 : I.smiech2) : I.skraba, w = im.width * s, h = im.height * s, base = SILL[r] - 2;
+  g.save(); g.scale(e, 1); g.beginPath(); g.rect(300, -base - 400, 520, 402); g.clip(); g.translate(436, -base + (1 - y) * 230 - sk * 10); g.rotate((sm ? Math.sin(cas * 6.5) * .09 : 0) - macka.hod * 1.6 + chvej(1) * .02);
   const cw = I.chvost.width * s, ch = I.chvost.height * s; g.save(); g.translate(w * .415, -h * .84); g.rotate(Math.sin(cas * 5) * .13); g.drawImage(I.chvost, -cw * .25, -ch * .99, cw, ch); g.restore();
   g.drawImage(im, -w / 2, -h, w, h); g.restore();
+  if (sm) for (let i = 0; i < 3; i++) { // HA HA HA letí od okna
+    const q = (smeje * .9 + i / 3) % 1; if (smeje * .9 + i / 3 < 1 && q < i / 3) continue; const v = 105 * (.55 + q * .6), a = I.ha; g.save(); g.globalAlpha = Math.min(1, q * 6, (1 - q) * 4); g.translate(e * (330 - q * 95 + (i % 2) * 24), -(base + 75 + q * 150)); g.rotate(Math.sin(i * 2 + cas * 5) * .18); g.drawImage(a, -v / 2, -v * .37, v, v * a.height / a.width); g.restore();
+  }
 }
 function kresliPana() {
   const u = .404, s = u * 2, bob = Math.sin(cas * 4.5) * 2 - (chyt > 0 ? Math.sin(chyt / .3 * Math.PI) * 9 : 0), sm = Math.min(1, smutok * 3), le = naklon * .15 + chvej(3) * .006;
@@ -146,7 +152,7 @@ function kresli() {
   vyr = Math.floor(cas * 7); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(poz, 0, 0); g.setTransform(S * D, 0, 0, S * D, CX * D, ZY * D);
   const hw = W / 2 / S + 200; for (let i = 0; i < 3; i++) { const x = ((i * 520 + cas * (9 + i * 3)) % (hw * 2)) - hw; g.drawImage(I.oblak, x - 145, -(870 - i * 95), 290, 150); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(dom, 0, 0); g.setTransform(S * D, 0, 0, S * D, CX * D, ZY * D);
-  kresliMacku();
+  if (!smeje) kresliMacku();
   for (const t of ted) {
     if (t.k > KROKOV) { const f = t.e * t.e * (3 - 2 * t.e), [x, y, u] = rampa(t.r, KROKOV); smykaSa(t.r, x + (SX[t.r] * (KX + 8) - x) * f, y - 6 * f - t.okno * 90, u, .35 - .25 * f); continue; }
     const k = t.k ? t.k - 1 + t.e : 0, [x, y, u] = rampa(t.r, k); if (k > .6) sviist(t.r, x, y, u, Math.min(1, k / 3)); smykaSa(t.r, x, y + Math.abs(Math.sin(k * 7)) * 2.5, u, .3 + .1 * Math.sin(k * 4));
@@ -154,7 +160,7 @@ function kresli() {
   kresliPana();
   if (pesY > .02) { const w = I.pes.width * .58, h = I.pes.height * .58; g.save(); g.beginPath(); g.rect(-900, -600, 1800, 612); g.clip(); g.translate(-418, 28 + (1 - pesY) * 290); g.rotate(Math.sin(cas * 7) * .03); g.drawImage(I.pes, -w * .42, -h, w, h); g.restore(); }
   g.drawImage(I.krik, -585, -128, 250, 157); g.drawImage(I.krik, 372, -118, 225, 142);
-  kresliPad(); for (const h of hviezdy) { const q = 1 - h.t / .5; g.globalAlpha = Math.min(1, h.t * 5); for (let i = -1; i < 2; i++) g.drawImage(I.hviezda, h.x + i * 60 * (.5 + q) - 18, -h.y - q * 70 + Math.abs(i) * 22 - 18, 36, 36); g.globalAlpha = 1; }
+  if (smeje) kresliMacku(); kresliPad(); for (const h of hviezdy) { const q = 1 - h.t / .5; g.globalAlpha = Math.min(1, h.t * 5); for (let i = -1; i < 2; i++) g.drawImage(I.hviezda, h.x + i * 60 * (.5 + q) - 18, -h.y - q * 70 + Math.abs(i) * 22 - 18, 36, 36); g.globalAlpha = 1; }
   // skóre vľavo, krížiky vpravo
   g.setTransform(D, 0, 0, D, 0, 0);
   if (st !== 'menu') {
@@ -164,6 +170,20 @@ function kresli() {
   if (vlaj && st === 'hra') { const f = lim(W * .07, 26, 46); g.font = `700 ${f}px 'Segoe Print','Chalkboard SE','Comic Sans MS',casual,cursive`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 8; g.strokeStyle = '#fffdf6'; g.globalAlpha = Math.min(1, vlaj[1] * 3); const y = H * .16; g.strokeText(vlaj[0], CX, y); g.fillStyle = '#d42f28'; g.fillText(vlaj[0], CX, y); g.globalAlpha = 1; }
 }
 let pred = 0; function slucka(t) { requestAnimationFrame(slucka); const dt = Math.min(.05, (t - pred) / 1000 || 0); pred = t; krok(dt); kresli(); }
+// --- ikona na ploche a automatické aktualizácie (len na webovej stránke hry) ---
+const WEB = 'serviceWorker' in navigator && /^localhost$|\.github\.io$/.test(location.hostname), PLOCHA = matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches || navigator.standalone === true;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; let ponuka = null;
+async function novaVerzia() { // ak je na stránke novšia hra, v menu sa sama načíta; rozohratú hru nikdy nepreruší
+  if (!WEB || st !== 'menu') return;
+  try { const o = await fetch('verzia.txt', { cache: 'no-store' }); if (!o.ok) return; const v = (await o.text()).trim(); if (!v || v === VERZIA || st !== 'menu' || sessionStorage.getItem('skraba.skusena') === v) return; sessionStorage.setItem('skraba.skusena', v); location.reload(); } catch (e) {}
+}
+function plocha() {
+  const ukaz = () => document.querySelectorAll('.napl').forEach(b => b.classList.toggle('skry', PLOCHA || !WEB || !(ponuka || matchMedia('(pointer:coarse)').matches || IOS)));
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ponuka = e; ukaz(); }); addEventListener('appinstalled', () => { ponuka = null; document.querySelectorAll('.napl').forEach(b => b.classList.add('skry')); $('ins').classList.add('skry'); });
+  document.querySelectorAll('.napl').forEach(b => b.addEventListener('click', async e => { e.stopPropagation(); if (ponuka) { const p = ponuka; ponuka = null; p.prompt(); return; } $('ios').classList.toggle('skry', !IOS); $('andr').classList.toggle('skry', IOS); $('ins').classList.remove('skry'); }));
+  $('inz').addEventListener('click', () => $('ins').classList.add('skry')); ukaz();
+  if (WEB) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+}
 // --- ovládanie ---
 const KL = { KeyQ: 0, KeyP: 1, KeyA: 2, KeyL: 3, Numpad7: 0, Numpad9: 1, Numpad1: 2, Numpad3: 3 };
 function ikona() { $('zv').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.500h4l5-4.500v14l-5-4.500H4z"/>${ticho ? '<path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/>' : '<path d="M16.500 9c1.500 2 1.500 4 0 6M19 6.500c3 3.500 3 7.500 0 11"/>'}</svg>`; }
@@ -178,11 +198,11 @@ function ovladanie() {
     else if (e.code === 'Enter' && document.activeElement.tagName !== 'BUTTON') { zapni(); if (st === 'menu') nova(false); else if (st !== 'hra') $('o1').click(); }
   });
   const kl = (id, f) => $(id).addEventListener('click', e => { zapni(); f(); e.currentTarget.blur(); }); kl('ga', () => { Z.mnau(); naSirku(); nova(false); }); kl('gb', () => { Z.mnau(); naSirku(); nova(true); }); kl('o2', domov); kl('pa', stoj); kl('zv', () => { ticho = !ticho; uloz('ticho', ticho ? 1 : 0); if (hl) hl.gain.value = ticho ? 0 : .5; ikona(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { stoj(); if (ac) ac.suspend(); } else if (ac) ac.resume(); }); addEventListener('resize', velkost); $('otoc').addEventListener('click', () => { zapni(); naSirku(); }); addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { stoj(); if (ac) ac.suspend(); } else { if (ac) ac.resume(); novaVerzia(); } }); addEventListener('resize', velkost); $('otoc').addEventListener('click', () => { zapni(); naSirku(); }); addEventListener('contextmenu', e => e.preventDefault());
 }
 (async () => {
   ticho = nacitaj('ticho') === '1'; await Promise.all(Object.keys(OBR).map(k => new Promise((ok, zle) => { U[k] = 'data:image/webp;base64,' + OBR[k]; const im = new Image(); im.onload = ok; im.onerror = () => zle(new Error(k)); im.src = U[k]; I[k] = im; })));
   $('logo').style.backgroundImage = `url(${U.oblak})`; $('l1').src = U.logo1; $('l2').src = U.logo2; document.querySelectorAll('.t.A').forEach(b => b.style.backgroundImage = `url(${U.tlacA})`); document.querySelectorAll('.t.B').forEach(b => b.style.backgroundImage = `url(${U.tlacB})`);
-  rozstrihni(); ikona(); ovladanie(); velkost(); domov(); window.HRA = { krok, kresli, smer, nova, domov, get s() { return { st, sc, tr, pos, ted, pada, pauza, pes, volno, B, T: rychlost(), dalsi }; }, set sc(v) { sc = v; }, set tr(v) { tr = v; }, pes(v) { pes = v; pesT = 5; } }; requestAnimationFrame(slucka);
+  rozstrihni(); ikona(); ovladanie(); plocha(); velkost(); domov(); window.HRA = { krok, kresli, smer, nova, domov, get s() { return { st, sc, tr, pos, ted, pada, pauza, pes, volno, B, T: rychlost(), dalsi }; }, set sc(v) { sc = v; }, set tr(v) { tr = v; }, pes(v) { pes = v; pesT = 5; } }; requestAnimationFrame(slucka);
 })();
 })();

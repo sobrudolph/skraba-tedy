@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#cfeaf7">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Škraba & Tedy"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png"><link rel="icon" href="ikony/ikona-192.png"><link rel="manifest" href="manifest.webmanifest">
 <title>Škraba & Tedy</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -19,6 +23,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #logo img{width:76%}#logo img+img{margin-top:-10%}
 #otoc{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#eef7fb;text-align:center;font-size:24px;line-height:1.4;padding:24px}
 #otoc svg{width:150px;height:150px;fill:#fffdf6;stroke:#26262b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#otoc g{transform-origin:32px 32px;animation:o 2.4s ease-in-out infinite}
+.napl{border:3px solid #26262b;border-radius:14px 18px 13px 19px;background:#fbd84a;color:#26262b;font:700 16px/1.2 inherit;font-family:inherit;padding:8px 14px;min-height:44px;cursor:pointer}
+body.hra #hore .napl{display:none}#hore .napl{width:auto;background:#fbd84a;padding:0 12px;font-size:15px}
+#ins{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fffb;z-index:5;padding:12px}#ins .karta{width:min(430px,94vw);max-height:96vh;overflow:auto}
+#ins ol{margin:6px 0 10px;padding-left:26px;text-align:left;font-size:16px;line-height:1.5}#ins svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:#2467c9;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @keyframes o{0%,25%{transform:rotate(0)}60%,90%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (orientation:portrait){#otoc{display:flex}}
 .karta{pointer-events:auto;background:#fffdf6;border:4px solid #26262b;border-radius:22px 28px 20px 30px;padding:12px 16px 14px;width:min(360px,94vw);text-align:center;box-shadow:5px 6px 0 #0002}
@@ -32,7 +40,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .kl{display:none}
 @media (hover:hover) and (pointer:fine){.kl{display:block}.g b{display:block}}
 .karta{width:min(33vw,390px);min-width:236px}#okno .karta{width:360px}
-@media (max-height:480px){.karta p{font-size:12.5px;margin:2px 0 6px}.karta h2{font-size:20px}.karta{padding:8px 12px 10px}.t{font-size:16px;min-height:48px}.velke{font-size:40px}#menu .karta{margin-top:46px}}
+@media (max-height:480px){.karta p{font-size:12.5px;margin:2px 0 6px}.karta h2{font-size:20px}.karta{padding:8px 12px 10px}.t{font-size:16px;min-height:48px}.velke{font-size:40px}#menu .karta{margin-top:46px}#ins ol{font-size:14px;line-height:1.35;margin:2px 0 6px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="ovl">
@@ -43,7 +51,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div class="rad"><button class="t A" id="ga">Hra A<small>ľahšia</small></button><button class="t B" id="gb">Hra B<small>ťažšia</small></button></div>
 <p class="kl" style="margin:8px 0 0">Klávesy: Q, A vľavo · P, L vpravo · alebo šípky</p></div></div>
 <div id="okno" class="skry"><div class="karta"><h2 id="on"></h2><div class="velke" id="os"></div><p id="ot"></p><div class="rad"><button class="t A" id="o1"></button><button class="t B" id="o2">Menu</button></div></div></div>
-<div id="hore"><button id="zv" aria-label="zvuk"></button><button id="pa" aria-label="pauza"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
-<div id="otoc"><svg viewBox="0 0 64 64"><g><rect x="19" y="7" width="26" height="50" rx="5"/><path d="M29 51h6" fill="none"/></g></svg><div>Otoč mobil na šírku,<br>Tedy už letí!</div></div>
+<div id="hore"><button class="napl skry">Na plochu</button><button id="zv" aria-label="zvuk"></button><button id="pa" aria-label="pauza"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<div id="otoc"><svg viewBox="0 0 64 64"><g><rect x="19" y="7" width="26" height="50" rx="5"/><path d="M29 51h6" fill="none"/></g></svg><div>Otoč mobil na šírku,<br>Tedy už letí!</div><button class="napl skry">Pridať na plochu</button></div>
+<div id="ins" class="skry"><div class="karta"><h2>Hra na plochu</h2>
+<ol id="ios"><li>V Safari ťukni na Zdieľať <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg><br><small>(ak ho nevidíš, najprv na ⋯)</small></li><li>Vyber <b>Pridať na plochu</b></li><li>Potvrď <b>Pridať</b></li></ol>
+<ol id="andr"><li>V Chrome ťukni vpravo hore na <b>⋮</b></li><li>Vyber <b>Pridať na plochu</b> alebo <b>Inštalovať</b></li><li>Potvrď</li></ol>
+<div class="rad"><button class="t A" id="inz">Rozumiem</button></div></div></div>
+<script>const VERZIA='/*VERZIA*/';</script>
 <script>const OBR=/*OBR*/;</script>
 <script>/*HRA*/</script></body></html>
