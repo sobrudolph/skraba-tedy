@@ -8,12 +8,14 @@ let ac = null, hl, ticho = false;
 const uloz = (k, v) => { try { localStorage.setItem('skraba.' + k, v); } catch (e) {} }, nacitaj = k => { try { return localStorage.getItem('skraba.' + k); } catch (e) { return null; } };
 const zapni = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); hl = ac.createGain(); hl.gain.value = ticho ? 0 : .5; hl.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); };
 const ton = (f, f2, d, v, typ = 'square', o = 0) => { if (!ac || ticho) return; const t = ac.currentTime + o, x = ac.createOscillator(), a = ac.createGain(); x.type = typ; x.frequency.setValueAtTime(f, t); x.frequency.exponentialRampToValueAtTime(f2 || f, t + d); a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(v, t + .006); a.gain.exponentialRampToValueAtTime(.0001, t + d); x.connect(a).connect(hl); x.start(t); x.stop(t + d + .02); };
-const Z = { krok: r => ton([620, 740, 490, 555][r], 0, .045, .13), chyt() { ton(880, 1320, .09, .2, 'triangle'); ton(1320, 1760, .12, .16, 'triangle', .07); }, hod: () => ton(300, 720, .12, .1, 'triangle'),
+const sum = (d, v, f1, f2) => { if (!ac || ticho) return; const t = ac.currentTime, n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), q = b.getChannelData(0); for (let i = 0; i < n; i++) q[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), p = ac.createBiquadFilter(), a = ac.createGain(); s.buffer = b; p.type = 'bandpass'; p.Q.value = 1.4; p.frequency.setValueAtTime(f1, t); p.frequency.exponentialRampToValueAtTime(f2, t + d); a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(v, t + d * .3); a.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(p).connect(a).connect(hl); s.start(t); };
+const Z = { krok: r => ton([620, 740, 490, 555][r], 0, .04, .07, 'triangle'), chyt() { ton(880, 1320, .09, .2, 'triangle'); ton(1320, 1760, .12, .16, 'triangle', .07); }, hod() { ton(300, 720, .12, .1, 'triangle'); sum(.6, .35, 2600, 700); },
   pad() { ton(520, 90, .38, .3, 'sawtooth'); ton(110, 50, .25, .5, 'sine', .36); }, haf() { for (const o of [0, .16]) { ton(420, 190, .1, .22, 'sawtooth', o); ton(210, 120, .1, .25, 'square', o); } }, mnau() { ton(520, 860, .16, .13, 'sawtooth'); ton(860, 430, .32, .13, 'sawtooth', .15); },
   bonus() { [523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, 0, .16, .2, 'triangle', i * .09)); }, koniec() { [440, 392, 349, 262].forEach((f, i) => ton(f, f * .97, .28, .22, 'square', i * .24)); }, start() { [392, 523, 659].forEach((f, i) => ton(f, 0, .1, .18, 'triangle', i * .09)); } };
 // --- scéna: jednotky, zem = 0, hore kladné; smery 0 ľavo hore, 1 pravo hore, 2 ľavo dole, 3 pravo dole ---
 const SX = [-1, 1, -1, 1], KOS = [470, 470, 205, 205], SILL = [640, 640, 370, 370], X0 = 535, X1 = 305, KX = 262, KROKOV = 5;
-const rampa = (r, k) => { const f = (k + .1) / KROKOV; return [SX[r] * (X0 - 20 - (X0 - X1 - 20) * f), SILL[r] + 35 - (SILL[r] + 35 - KOS[r] - 22) * f]; };
+// miesto na šmýkačke: k = 0 hore … KROKOV dole; Tedy sa postupne rozbieha. Vracia [x, y, sklon]
+const rampa = (r, k) => { const f = .06 + .92 * Math.pow(k / KROKOV, 1.25), ya = SILL[r] + 6, yb = KOS[r] - 6, dx = X0 - X1, dy = ya - yb, l = Math.hypot(dx, dy), n = 33; return [SX[r] * (X0 - dx * f - dy / l * n), ya - dy * f + dx / l * n, Math.atan2(dy, dx)]; };
 let W, H, D, S, CX, ZY, poz = null, dom = null, vyr;
 function velkost() {
   W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); cv.width = W * D; cv.height = H * D; CX = W / 2;
@@ -81,10 +83,10 @@ function krok(dt) {
   macka.hod = Math.max(0, macka.hod - dt);
   if (macka.r !== dalsi && macka.hod <= 0) { macka.y -= dt * 9; if (macka.y <= 0) { macka.y = 0; macka.r = dalsi; } } else macka.y = Math.min(1, macka.y + dt * 9);
   if (st === 'koniec') return;
-  for (const t of ted) { t.e = Math.min(1, t.e + dt * 11); if (t.k > KROKOV) { t.okno += dt; if (pos === t.r) { chytil(t); break; } if (t.okno > .13) { pustil(t); break; } } }
+  for (const t of ted) if (t.k > KROKOV) { t.e = Math.min(1, t.e + dt * 11); t.okno += dt; if (pos === t.r) { chytil(t); break; } if (t.okno > .13) { pustil(t); break; } }
   if (pauza > 0) { pauza -= dt; return; }
   if ((pesT -= dt) < 0) { pes = pes > 0 ? 0 : 1; pesT = pes ? rnd(5, 9) : rnd(9, 16); if (pes && st === 'hra') Z.haf(); }
-  akum += dt; const T = rychlost();
+  akum += dt; const T = rychlost(); for (const t of ted) if (t.k && t.k <= KROKOV) t.e = Math.min(1, t.e + dt / T / 4);
   while (akum >= T) {
     akum -= T; takt++; odHodu++; const r = takt % 4; let bolo = false;
     for (const t of ted) if (t.r === r && t.k <= KROKOV) { t.k++; t.e = 0; bolo = true; if (t.k > KROKOV) t.okno = 0; }
@@ -96,6 +98,21 @@ function krok(dt) {
   }
 }
 // --- kreslenie ---
+// sediaci Tedy: trup a nohy sa vystrihnú z tej istej kresby a ohnú v páse
+let trup, nohy; const PX = 55.7, PY = 176;
+function rozstrihni() {
+  const im = I.tedy, cast = f => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const q = c.getContext('2d'); q.beginPath(); f(q); q.clip(); q.drawImage(im, 0, 0); return c; };
+  trup = cast(q => { q.rect(0, 0, im.width, PY); q.arc(PX, PY, 29, 0, 7); }); nohy = cast(q => { q.rect(0, PY, im.width, im.height); q.arc(PX, PY, 26, 0, 7); });
+}
+function smykaSa(r, x, y, sklon, vzad) { // nohami dolu po šmýkačke, telo zaklonené, ruky hore
+  const m = .62; g.save(); g.translate(x, -y); if (SX[r] > 0) g.scale(-1, 1); g.scale(m, m);
+  g.save(); g.rotate(sklon - 2.007 + chvej(x) * .04); g.drawImage(nohy, -PX, -PY); g.restore();
+  g.save(); g.rotate(-vzad + chvej(x + 3) * .06); g.drawImage(trup, -PX, -PY); g.restore(); g.restore();
+}
+function sviist(r, x, y, sklon, sila) { // ceruzkové čiarky za Tedym
+  g.save(); g.translate(x, -y); if (SX[r] > 0) g.scale(-1, 1); g.rotate(sklon); g.strokeStyle = '#3a3a42'; g.lineCap = 'round'; g.lineWidth = 3.5; g.globalAlpha = .55 * sila; g.beginPath();
+  for (let i = 0; i < 3; i++) { const a = -40 - (i % 2) * 14 + chvej(i) * 8, l = 22 + 30 * sila; g.moveTo(a, 12 - i * 22); g.lineTo(a - l, 11 - i * 22); } g.stroke(); g.restore();
+}
 const chvej = n => (Math.sin(vyr * 12.9 + n * 7.3) * .5); // jemné „ručne kreslené“ chvenie
 function tedy(x, y, rot, m = 1, sx = 1, sy = 1) { const im = I.tedy, w = im.width * .62 * m, h = im.height * .62 * m; g.save(); g.translate(x, -y); g.rotate(rot + chvej(x) * .04); g.scale(sx, sy); g.drawImage(im, -w * .48, -h * .5, w, h); g.restore(); }
 function kresliMacku() {
@@ -130,7 +147,10 @@ function kresli() {
   const hw = W / 2 / S + 200; for (let i = 0; i < 3; i++) { const x = ((i * 520 + cas * (9 + i * 3)) % (hw * 2)) - hw; g.drawImage(I.oblak, x - 145, -(870 - i * 95), 290, 150); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(dom, 0, 0); g.setTransform(S * D, 0, 0, S * D, CX * D, ZY * D);
   kresliMacku();
-  for (const t of ted) { const f = t.e * t.e * (3 - 2 * t.e); if (t.k > KROKOV) { const [x, y] = rampa(t.r, KROKOV); tedy(x + (SX[t.r] * (KX + 14) - x) * f, y + 34 - 14 * f - t.okno * 90, -SX[t.r] * (KROKOV + f) * 1.2); continue; } const a = rampa(t.r, Math.max(0, t.k - 1)), b = rampa(t.r, t.k), q = t.k ? f : 1; tedy(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q + 40 + Math.sin(q * Math.PI) * 9, -SX[t.r] * (t.k - 1 + q) * 1.2); }
+  for (const t of ted) {
+    if (t.k > KROKOV) { const f = t.e * t.e * (3 - 2 * t.e), [x, y, u] = rampa(t.r, KROKOV); smykaSa(t.r, x + (SX[t.r] * (KX + 8) - x) * f, y - 6 * f - t.okno * 90, u, .35 - .25 * f); continue; }
+    const k = t.k ? t.k - 1 + t.e : 0, [x, y, u] = rampa(t.r, k); if (k > .6) sviist(t.r, x, y, u, Math.min(1, k / 3)); smykaSa(t.r, x, y + Math.abs(Math.sin(k * 7)) * 2.5, u, .3 + .1 * Math.sin(k * 4));
+  }
   kresliPana();
   if (pesY > .02) { const w = I.pes.width * .58, h = I.pes.height * .58; g.save(); g.beginPath(); g.rect(-900, -600, 1800, 612); g.clip(); g.translate(-418, 28 + (1 - pesY) * 290); g.rotate(Math.sin(cas * 7) * .03); g.drawImage(I.pes, -w * .42, -h, w, h); g.restore(); }
   g.drawImage(I.krik, -585, -128, 250, 157); g.drawImage(I.krik, 372, -118, 225, 142);
@@ -163,6 +183,6 @@ function ovladanie() {
 (async () => {
   ticho = nacitaj('ticho') === '1'; await Promise.all(Object.keys(OBR).map(k => new Promise((ok, zle) => { U[k] = 'data:image/webp;base64,' + OBR[k]; const im = new Image(); im.onload = ok; im.onerror = () => zle(new Error(k)); im.src = U[k]; I[k] = im; })));
   $('logo').style.backgroundImage = `url(${U.oblak})`; $('l1').src = U.logo1; $('l2').src = U.logo2; document.querySelectorAll('.t.A').forEach(b => b.style.backgroundImage = `url(${U.tlacA})`); document.querySelectorAll('.t.B').forEach(b => b.style.backgroundImage = `url(${U.tlacB})`);
-  ikona(); ovladanie(); velkost(); domov(); window.HRA = { krok, kresli, smer, nova, domov, get s() { return { st, sc, tr, pos, ted, pada, pauza, pes, volno, B, T: rychlost(), dalsi }; }, set sc(v) { sc = v; }, set tr(v) { tr = v; }, pes(v) { pes = v; pesT = 5; } }; requestAnimationFrame(slucka);
+  rozstrihni(); ikona(); ovladanie(); velkost(); domov(); window.HRA = { krok, kresli, smer, nova, domov, get s() { return { st, sc, tr, pos, ted, pada, pauza, pes, volno, B, T: rychlost(), dalsi }; }, set sc(v) { sc = v; }, set tr(v) { tr = v; }, pes(v) { pes = v; pesT = 5; } }; requestAnimationFrame(slucka);
 })();
 })();

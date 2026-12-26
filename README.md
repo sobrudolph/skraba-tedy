@@ -1,6 +1,6 @@
 # Škraba & Tedy
 
-Kreslená hra v štýle starej digihry „Ну, погоди!". Škraba hádže Tedyho zo štyroch okien a pán Fazuľka ho chytá do koša.
+Kreslená hra v štýle starej digihry „Ну, погоди!". Škraba púšťa Tedyho po štyroch šmýkačkách a pán Fazuľka ho chytá do koša.
 Stačí otvoriť `index.html` (jeden súbor, bez internetu). Hrá sa na šírku.
 
 - **Mobil:** štyri červené tlačidlá v rohoch
