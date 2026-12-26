@@ -12,6 +12,8 @@ Otvor `index.html` v prehliadači. Internet netreba.
 | Skok | ↑ alebo medzerník | potiahnuť hore |
 | Šmyk | ↓ | potiahnuť dolu |
 | Zmena pohľadu | C | tlačidlo so šípkami vpravo hore |
+
+Na obrazovke sú dole aj priesvitné tlačidlá pre palce: vľavo ← →, vpravo Skok a Šmyk.
 | Pauza | P | tlačidlo vpravo hore |
 
 Pán Fazuľka má 3 životy a rátajú sa metre bez pádu. Keď zoberie psa, beží chvíľu rýchlejšie a rozráža prekážky. Za plný ukazovateľ fazuliek sa preťahuje so Škrabou o Tedyho a môže získať život. Čím viac nahnevaných ľudí beží za ním, tým viac fazuliek dostáva.

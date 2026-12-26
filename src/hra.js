@@ -130,7 +130,7 @@ function vstup(k) {
   if (spredu) k = { L: 'R', R: 'L' }[k] || k; // beží k nám, jeho ľavá je naša pravá
   if (k === 'L' || k === 'R') { if (zona()) return kam(k); if (G.fall > 0) return; const n = clamp(G.lane + (k === 'L' ? -1 : 1), 0, 4); if (n !== G.lane) { G.lane = n; Z.uhyb(); } }
   if (k === 'U' && G.fall <= 0) { G.sl = 0; if (G.y <= .01) { G.vy = 10.4; Z.skok(); } else G.sm = .15; }
-  if (k === 'D' && G.fall <= 0) { if (G.y > 0) { G.vy = -16; G.slB = 1; } else { G.sl = .75; Z.smyk(); } }
+  if (k === 'D' && G.fall <= 0) { if (G.y > 0) { G.vy = -16; G.slB = 1; } else { G.sl = .95; Z.smyk(); } }
 }
 function odboc(d) { // presun do novej ulice; poloha vo svete ostáva rovnaká
   const g = G.seg, n = g.kids[d], q = G.s - g.L;
@@ -239,7 +239,7 @@ function davBezi(dt) {
 // plné fazuľky: Fazuľka dobehne Škrabu a ťahajú sa o Tedyho
 function tahanie(dt) {
   const g = G.seg;
-  if (!G.tah) { if (G.fz < PLNE || G.fall > 0 || G.smer || G.y > 0 || g.L - G.s < 80 || G.s < 8 || G.autoE) return; G.tah = { t: 0, n: 0 }; G.sl = 0; G.boost = 0; terc.visible = false; $('tah').className = 'on'; Z.bonus(); povedz(pan.root, 'Mám ťa, Tedy!', 2.9, 1.5); return; }
+  if (!G.tah) { if (G.fz < PLNE || G.fall > 0 || G.smer || G.y > 0 || g.L - G.s < 80 || G.s < 8 || G.autoE) return; G.tah = { t: 0, n: 0 }; G.sl = 0; G.boost = 0; terc.visible = false; $('tah').className = 'on'; Z.bonus(); povedz(pan.root, 'Mám ťa, Tedy!', 3.35, 1.5); return; }
   const h = G.tah; h.t += dt; h.n = max(0, h.n - dt * 1.6); $('tah').style.setProperty('--t', min(1, h.n / 13));
   if (h.n < 13 && h.t < 4.6) return;
   const vyhra = h.n >= 13; G.tah = null; G.fz = 0; G.safe = 2; $('tah').className = ''; Z.mnau();
@@ -320,21 +320,32 @@ function koniec() {
   $('v-naj').textContent = m + ' m'; $('v-faz').textContent = G.fzS; $('v-spolu').textContent = Math.floor(G.spolu) + ' m'; $('v-rek').textContent = rekord + ' m'; $('novy').hidden = !novy; hudba(false); Z.koniec(); ukaz('koniec');
 }
 function tabula() {
-  $('metre').textContent = Math.floor(G.bez); $('najviac').textContent = Math.floor(G.naj); $('boost').style.setProperty('--b', max(0, G.boost / 8)); $('boost').classList.toggle('on', G.boost > 0);
+  $('metre').textContent = Math.floor(G.bez); $('boost').style.setProperty('--b', max(0, G.boost / 8)); $('boost').classList.toggle('on', G.boost > 0);
   $('faz').textContent = G.fzS; $('nas').textContent = '×' + nas(); $('nas').hidden = nas() < 2; $('plne').style.setProperty('--f', G.fz / PLNE); vystrahy();
-  const z = zona() && G.fall <= 0; $('zaboc').className = z ? 'on' : ''; $('rovno').hidden = G.seg.tee;
+  rada();
+}
+// poradí, čo práve stlačiť: rozsvieti správne tlačidlo a pri prekážke cez celú ulicu to aj napíše
+const TL = { L: $('o-l'), R: $('o-r'), U: $('o-u'), D: $('o-d') };
+function rada() {
+  const z = zona() && G.fall <= 0 && !G.smer; let t = '', k = '';
+  if (z) t = G.seg.tee ? 'Zaboč!' : 'Zaboč alebo bež rovno'; else if (G.fall <= 0 && !G.tah && G.boost <= 0) {
+    const e = G.seg.ents.find(e => !e.hit && e.hw > 7 && e.s > G.s - .5 && e.s - G.s < G.v * 1.7);
+    if (e) { const cas = (e.s - G.s) / max(G.v, 1); t = e.pod ? 'Popod prádlo: Šmyk ↓' : 'Cez plot: Skok ↑'; if (cas < (e.pod ? .75 : .5) && (e.pod ? G.sl <= 0 : G.y <= 0)) k = e.pod ? 'D' : 'U'; }
+  }
+  if ($('rada').textContent !== t) $('rada').textContent = t; $('rada').className = t ? 'on' : '';
+  for (const q in TL) TL[q].classList.toggle('teraz', q === k || (z && (q === 'L' || q === 'R')));
 }
 const vy = [0, 1, 2, 3, 4].map(() => $('vystrahy').appendChild(document.createElement('i')));
 function vystrahy() { // čo sa blíži spoza spodného okraja
   const g = G.seg; vy.forEach((el, l) => {
     const on = spredu && !G.tah && G.fall <= 0 && g.ents.some(e => !e.hit && !e.deco && !e.dog && e.v < -3 && abs(e.x - LANES[l]) < 1.4 && e.s - G.s > 14 && e.s - G.s < 14 + (G.v - e.v) * 1.1);
-    el.className = on ? 'on' : ''; if (on) { wpos(g, LANES[l], G.s + 11, V).project(cam); el.style.left = clamp((V.x + 1) * 50, 6, 94) + '%'; }
+    el.className = on ? 'on' : ''; if (on) { wpos(g, LANES[l], G.s + 11, V).project(cam); el.style.left = clamp((V.x + 1) * 50, cam.aspect > 1 ? 24 : 6, cam.aspect > 1 ? 85 : 94) + '%'; }
   });
 }
 $('b-pohlad').onclick = e => { pohlad(); e.currentTarget.blur(); };
 $('start').onclick = $('znova').onclick = start; $('dalej').onclick = $('b-pauza').onclick = pauza;
 let ticho = false; $('b-zvuk').onclick = e => { ticho = !ticho; stlm(ticho); e.currentTarget.classList.toggle('off', ticho); e.currentTarget.setAttribute('aria-pressed', ticho); e.currentTarget.blur(); };
-const zmena = d => ev => { ev.preventDefault(); ev.stopPropagation(); vstup(d); }; $('vlavo').addEventListener('pointerdown', zmena('L')); $('vpravo').addEventListener('pointerdown', zmena('R'));
+const zmena = d => ev => { ev.preventDefault(); ev.stopPropagation(); vstup(d); }; for (const q in TL) TL[q].addEventListener('pointerdown', zmena(q));
 const KEY = { ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R', ArrowUp: 'U', KeyW: 'U', Space: 'U', ArrowDown: 'D', KeyS: 'D', KeyP: 'P', KeyC: 'C', Escape: 'P' };
 addEventListener('keydown', e => { const k = KEY[e.code]; if ((e.code === 'Enter' || e.code === 'Space') && (stav === 'menu' || stav === 'koniec') && !e.repeat) { e.preventDefault(); return start(); } if (!k) return; e.preventDefault(); if (!e.repeat) vstup(k); });
 let tx = 0, ty = 0, tid = null; const c = $('c');
