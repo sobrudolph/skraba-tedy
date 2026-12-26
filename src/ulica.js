@@ -96,6 +96,11 @@ const props = {
   kuzele: bakeGeo([-.75, 0, .75].flatMap(x => [P(G.cone, '#f47a20', [x, .45, 0], [0, 0, 0], [.27, .9, .27]), P(G.cyl, '#fff', [x, .42, 0], [0, 0, 0], [.165, .16, .165], false), P(G.box, '#f47a20', [x, .05, 0], [0, 0, 0], [.66, .09, .66])])),
   hydrant: bakeGeo([P(G.cyl, '#d8342c', [0, .4, 0], [0, 0, 0], [.22, .75, .22]), P(G.ball, '#d8342c', [0, .8, 0], [0, 0, 0], [.25, .2, .25]), P(G.cyl, '#f0c820', [0, .5, 0], [0, 0, PI / 2], [.11, .7, .11]), P(G.cyl, '#d8342c', [0, .06, 0], [0, 0, 0], [.33, .12, .33])]),
   kos: bakeGeo([P(G.taper, '#4f8f6a', [0, .45, 0], [PI, 0, 0], [.42, .9, .42]), P(G.ball, '#f3f0e0', [.1, .9, 0], [0, 0, 0], [.2, .16, .2]), P(G.ball, '#e8a33a', [-.14, .9, .08], [0, 0, 0], .13)]),
+  // cez celú ulicu: popod bielizeň sa treba šmyknúť, plot sa preskakuje
+  bielizen: bakeGeo([...[-7.7, 7.7].map(x => P(G.cyl, '#8a5a35', [x, 1.5, 0], [0, 0, 0], [.12, 3, .12])), P(G.cyl, '#f4f1e4', [0, 2.75, 0], [0, 0, PI / 2], [.035, 15.4, .035]),
+    ...[['#fff', 1.3], ['#e0523f', .8], ['#4aa3c7', 1.1], ['#f0b52f', .7], ['#fff', 1.4], ['#c77fc0', .8], ['#6fb56a', 1.2], ['#e0523f', .9], ['#8dc4ea', 1.3]].flatMap(([c, w], i) => { const x = -6.4 + i * 1.6; return [P(G.box, c, [x, 2.05, 0], [0, 0, (i % 3 - 1) * .06], [w, 1.35, .09]), P(G.box, K, [x - w * .35, 2.76, 0], [0, 0, 0], [.07, .2, .14], false), P(G.box, K, [x + w * .35, 2.76, 0], [0, 0, 0], [.07, .2, .14], false)]; })]),
+  plot: bakeGeo([P(G.box, '#fff', [0, .62, 0], [0, 0, 0], [15, .3, .12]), ...[...Array(12)].map((_, i) => P(G.box, '#e0352b', [-6.9 + i * 1.25, .62, 0], [0, 0, .5], [.3, .3, .14], false)), ...[-7, -4.5, -1.5, 1.5, 4.5, 7].map(x => P(G.box, '#6e6a68', [x, .35, 0], [0, 0, 0], [.12, .7, .5]))]),
+  supka: bakeGeo([P(G.cone, '#f7de2f', [0, .3, 0], [0, 0, 0], [.17, .55, .17]), ...[0, 1, 2, 3].map(i => P(G.ball, '#f7de2f', [Math.sin(i * PI / 2 + .4) * .36, .1, Math.cos(i * PI / 2 + .4) * .36], [0, i * PI / 2 + .4, 0], [.14, .07, .36])), P(G.ball, '#5b4a20', [0, .58, 0], [0, 0, 0], .07)]),
   krabice: bakeGeo([P(G.box, '#d3a467', [-.3, .35, 0], [0, .2, 0], [.75, .7, .7]), P(G.box, '#c28f52', [.45, .3, .1], [0, -.3, 0], [.65, .6, .6]), P(G.box, '#f3e3b8', [-.3, .36, 0], [0, .2, 0], [.14, .72, .72], false)])
 };
 const shadowMat = new T.MeshBasicMaterial({ color: 0x1b1b30, transparent: true, opacity: .26, depthWrite: false }), disc = new T.CircleGeometry(1, 20).rotateX(-PI / 2);
@@ -103,9 +108,12 @@ export function shadow(rx, rz) { const m = new T.Mesh(disc, shadowMat); m.scale.
 const withShadow = (o, a, b) => { o.add(shadow(a, b)); return o; };
 export const SPEC = {
   auto: { hw: 1, hl: 2.15, h: 1.45, make: () => withShadow(meshOf(pick(cars)), 1.35, 2.5) }, dodavka: { hw: 1.05, hl: 2.5, h: 9, make: () => withShadow(meshOf(pick(vans)), 1.4, 2.8) },
-  zabrana: { hw: 1.1, hl: .3, h: .9 }, kuzele: { hw: .95, hl: .35, h: .85 }, hydrant: { hw: .35, hl: .35, h: .95 }, kos: { hw: .42, hl: .42, h: 1 }, krabice: { hw: .7, hl: .45, h: .75 }
+  zabrana: { hw: 1.1, hl: .3, h: .9 }, kuzele: { hw: .95, hl: .35, h: .85 }, hydrant: { hw: .35, hl: .35, h: .95 }, kos: { hw: .42, hl: .42, h: 1 }, krabice: { hw: .7, hl: .45, h: .75 },
+  bielizen: { hw: 8, hl: .15, h: 9, pod: 1 }, plot: { hw: 8, hl: .2, h: .8 }, supka: { hw: .5, hl: .45, h: .5 }
 };
 for (const k in props) SPEC[k].make = () => withShadow(meshOf(props[k]), SPEC[k].hw * 1.1, SPEC[k].hl + .3);
+// fazuľka na zbieranie
+export const FAZ = bakeGeo([P(G.ball, '#b5452c', [0, .17, 0], [0, 0, .55], [.2, .25, .19]), P(G.ball, '#b5452c', [0, -.17, 0], [0, 0, -.55], [.2, .25, .19]), P(G.ball, '#f6cdb8', [.13, .24, -.12], [0, 0, .5], [.05, .09, .05], false)]);
 export function makeClouds() {
   const g = new T.Group(), f = toonMat.clone(), l = lineMat.clone(); f.fog = false; l.fog = false; l.uniforms.w.value = .05;
   for (let i = 0; i < 9; i++) {

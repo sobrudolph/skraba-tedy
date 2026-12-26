@@ -1,6 +1,6 @@
-# Škraba & Tery
+# Škraba & Tedy
 
-Kreslená 3D naháňačka. Mačka Škraba ukradla pánovi medvedíka Teryho a on ju naháňa po uliciach.
+Kreslená 3D naháňačka. Mačka Škraba ukradla pánovi Fazuľkovi medvedíka Tedyho a on ju naháňa po uliciach.
 
 ## Ako hrať
 
@@ -10,9 +10,11 @@ Otvor `index.html` v prehliadači. Internet netreba.
 | --- | --- | --- |
 | Uhnúť, na križovatke zabočiť | ← → | potiahnuť do strany |
 | Skok | ↑ alebo medzerník | potiahnuť hore |
+| Šmyk | ↓ | potiahnuť dolu |
+| Zmena pohľadu | C | tlačidlo so šípkami vpravo hore |
 | Pauza | P | tlačidlo vpravo hore |
 
-Pán má 3 životy a rátajú sa metre bez pádu. Keď zoberie psa, beží chvíľu rýchlejšie.
+Pán Fazuľka má 3 životy a rátajú sa metre bez pádu. Keď zoberie psa, beží chvíľu rýchlejšie a rozráža prekážky. Za plný ukazovateľ fazuliek sa preťahuje so Škrabou o Tedyho a môže získať život. Čím viac nahnevaných ľudí beží za ním, tým viac fazuliek dostáva.
 
 ## Úpravy
 

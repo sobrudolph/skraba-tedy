@@ -1,5 +1,6 @@
 // Všetky zvuky sa vyrábajú priamo v prehliadači, žiadne súbory
 let A, out, nz, mute = false, timer, step = 0;
+const min12 = n => [0, 2, 4, 7, 9, 12, 14, 16][n % 8];
 const now = () => A.currentTime, R = Math.random;
 export function zapni() {
   if (!A) {
@@ -34,6 +35,9 @@ export const Z = {
   pad() { if (!ok('pad', .3)) return; const t = now(); tone('triangle', 700, t, .5, .22, 90); noise(t + .1, .35, .5, 300, 1, 'lowpass'); tone('square', 110, t + .12, .18, .16, 50); },
   bonus() { if (!ok('bonus', .3)) return; [523, 659, 784, 1047].forEach((f, i) => tone('square', f, now() + i * .08, .12, .1)); },
   zaboc() { if (ok('zaboc', .3)) { tone('square', 740, now(), .07, .07); tone('square', 988, now() + .09, .1, .07); } },
+  fazula(n = 0) { if (ok('fazula', .03)) tone('square', 620 * 2 ** (min12(n) / 12), now(), .07, .06); }, smyk() { if (ok('smyk', .2)) noise(now(), .4, .22, 1300, .8); },
+  hod() { if (ok('hod', .2)) tone('sine', 1200, now(), .8, .1, 320); }, rana() { if (!ok('rana', .08)) return; noise(now(), .2, .3, 700, .7); tone('square', 190, now(), .14, .12, 70); },
+  tuk() { if (ok('tuk', .03)) tone('triangle', 300 + R() * 160, now(), .07, .2, 520); }, tesne() { if (ok('tesne', .15)) tone('triangle', 880, now(), .16, .12, 1500); },
   koniec() { if (ok('koniec', 1)) [440, 392, 349, 262].forEach((f, i) => tone('triangle', f, now() + i * .24, .3, .22)); }
 };
 // zakrádavá hudobná slučka

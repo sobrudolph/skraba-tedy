@@ -66,6 +66,10 @@ export function makePan() {
       body.position.y = 1.15; body.rotation.set(-.1, 0, 0); RL.up.rotation.x = 1.2; LL.up.rotation.x = -.7; RL.lo.rotation.x = -1; LL.lo.rotation.x = -.9;
       R.up.rotation.set(2.6, 0, .5); L.up.rotation.set(2.6, 0, -.5); R.lo.rotation.x = L.lo.rotation.x = .1;
     },
+    slide() { // šmyk po zadku
+      body.position.y = .42; body.rotation.set(1.15, 0, 0); torso.rotation.y = 0; RL.up.rotation.x = .35; LL.up.rotation.x = .05; RL.lo.rotation.x = -.15; LL.lo.rotation.x = -.5;
+      R.up.rotation.set(-.6, 0, .9); L.up.rotation.set(-.6, 0, -.9); R.lo.rotation.x = L.lo.rotation.x = .2; head.rotation.set(-.75, 0, 0);
+    },
     fall(t) { // t 0..1: letí na nos a potom vstane
       const d = Math.min(1, t * 4.5), up = Math.max(0, (t - .72) / .28), f = d * (1 - up);
       body.position.y = 1.12 - .9 * f; body.rotation.set(-1.5 * f, 0, sin(t * 26) * .05 * f); torso.rotation.y = 0;
@@ -75,7 +79,7 @@ export function makePan() {
   };
 }
 
-/* ---------- MEDVEDÍK TERY (labky má prázdne) ---------- */
+/* ---------- MEDVEDÍK TEDY (labky má prázdne) ---------- */
 export function makeTery() {
   const b = '#9a4e35', o = '#e8821e', root = new T.Group();
   pivot(root, [0, 0, 0], [P(G.ball, b, [0, 0, 0], [0, 0, 0], [.19, .27, .16])]);

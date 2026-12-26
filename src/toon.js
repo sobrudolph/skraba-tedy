@@ -12,8 +12,12 @@ export const lineMat = new T.ShaderMaterial({
   uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { w: { value: 0.042 } }]),
   vertexShader: `uniform float w;
   #include <fog_pars_vertex>
-  void main(){ vec4 mvPosition = modelViewMatrix*vec4(position,1.);
-    mvPosition.xyz += normalize(normalMatrix*normal)*w*clamp(-mvPosition.z*.1,.35,2.6);
+  void main(){ mat4 mv = modelViewMatrix;
+    #ifdef USE_INSTANCING
+      mv = mv*instanceMatrix;
+    #endif
+    vec4 mvPosition = mv*vec4(position,1.); vec3 nn = mat3(mv)*normal;
+    mvPosition.xyz += nn/max(length(nn),1e-5)*min(1.,length(nn)*99.)*w*clamp(-mvPosition.z*.1,.35,2.6);
     gl_Position = projectionMatrix*mvPosition;
     #include <fog_vertex>
   }`,
