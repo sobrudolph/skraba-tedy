@@ -4,8 +4,8 @@ import { part as P, bakeGeo, meshOf, toonMat, flatMat, lineMat, G } from './toon
 export const LANES = [-6, -3, 0, 3, 6];
 const { PI, random } = Math, pick = a => a[random() * a.length | 0], K = '#26242a';
 
-const roofGeo = (() => { const s = new T.Shape(); s.moveTo(-.5, 0); s.lineTo(.5, 0); s.lineTo(0, 1); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -.5); return g; })();
-const WALL = ['#f3cd6b', '#e2705c', '#9bd6b2', '#8dc4ea'], ROOF = ['#b8452f', '#4e5a78', '#8a4a35', '#3f7f83'];
+export const roofGeo = (() => { const s = new T.Shape(); s.moveTo(-.5, 0); s.lineTo(.5, 0); s.lineTo(0, 1); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -.5); return g; })();
+const WALL = ['#f3cd6b', '#e2705c', '#9bd6b2', '#8dc4ea']; export const ROOF = ['#b8452f', '#4e5a78', '#8a4a35', '#3f7f83'];
 
 // zberač statickej grafiky: výplň, linky, plochy bez tieňa a fasády
 class Chunk {

@@ -3,6 +3,7 @@ import { makePan, makeSkraba, makePes, makeClovek, pplCount } from './postavy.js
 import { LANES, SPEC, makeStreets, cloneChunk, makeClouds, shadow, FAZ } from './ulica.js';
 import { zdielaj, toonMat, lineMat } from './toon.js';
 import { Z, zapni, stlm, spi, hudba } from './zvuk.js';
+import { makePlosina } from './plosina.js';
 import fasady from './fasady.jpg';
 
 const { PI, random, max, min, abs, sin, cos } = Math, $ = i => document.getElementById(i), pick = a => a[random() * a.length | 0];
@@ -17,9 +18,9 @@ const grass = new T.Mesh(new T.CircleGeometry(260, 32).rotateX(-PI / 2), new T.M
 const clouds = makeClouds(); scene.add(clouds);
 function size() {
   const w = innerWidth, h = innerHeight, r = w / h; renderer.setPixelRatio(min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
-  cam.aspect = r; cam.fov = r < .7 ? 76 : r < 1.1 ? 68 : 56; cam.updateProjectionMatrix();
+  cam.aspect = r; cam.fov = r < .7 ? 76 : r < 1.1 ? 68 : 56; cam.updateProjectionMatrix(); R?.size();
 }
-addEventListener('resize', size); size();
+let R; addEventListener('resize', size); size(); // R: 2D plošinovka
 
 const tex = new T.TextureLoader().load(fasady); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
 const S = makeStreets(tex), pan = makePan(), skraba = makeSkraba(), pes = makePes();
@@ -27,6 +28,7 @@ for (const [o, a, b] of [[pan, .6, .6], [skraba, .75, 1.2], [pes, .5, .8]]) { co
 const voditko = new T.Mesh(new T.CylinderGeometry(.03, .03, 1, 5).rotateX(PI / 2), new T.MeshBasicMaterial({ color: '#c4302b' })); scene.add(voditko);
 const terc = new T.Mesh(new T.RingGeometry(.75, 1.1, 24).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: '#e0352b', transparent: true, opacity: .9, depthWrite: false })); scene.add(terc); terc.visible = false; // kam dopadne vec od Škraby
 const pas = new T.Mesh(new T.PlaneGeometry(2.7, 1).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: '#e0352b', transparent: true, opacity: .4, depthWrite: false })); scene.add(pas); pas.visible = false; // pruh, kde sa rúti auto odzadu
+let rovina = false; try { rovina = localStorage.getItem('skraba-rezim') === '2d'; } catch { }
 let spredu = true; try { spredu = localStorage.getItem('skraba-pohlad') !== 'zozadu'; } catch { }
 
 /* ---------- bubliny s hromžením ---------- */
@@ -119,14 +121,15 @@ function nova() {
   if (G) { zrus(G.seg); zrusOld(); rozpustiDav(); }
   G = null; const seg = usek(0, 0, 0, true);
   G = { seg, old: null, s: 11, x: 0, lane: 2, y: 0, vy: 0, v: 12, yaw: 0, camYaw: 0, ph: 0, zivoty: 3, spolu: 0, bez: 0, naj: 0, boost: 0, fall: 0, safe: 0, smer: null, sm: 0, cs: new T.Vector3(0, 0, -18), cv: 0, cy: 0, cl: 2, clT: 0, cYaw: 0, cPh: 0, camP: new T.Vector3(0, 5, 3), camX: 0, shake: 0,
-    A: 14, H: 12, sl: 0, fz: 0, fzS: 0, seria: 0, serT: 0, dav: [], stopa: [], hodT: 7, autoT: 16, tah: null, mal: 0 }; terc.visible = pas.visible = false; $('tah').className = '';
+    A: 14, H: 12, sl: 0, fz: 0, fzS: 0, seria: 0, serT: 0, dav: [], stopa: [], hodT: 7, autoT: 16, tah: null, mal: 0 }; terc.visible = pas.visible = false; $('tah').className = ''; for (const q in drz) drz[q] = 0; if (rovina) R.start();
   for (const b of bubbles) { b.t = 0; b.obj = null; b.s.visible = false; } srdcia();
 }
 const zona = () => G.s > G.seg.L - clamp(G.v * 1.7, 28, 38) && G.s < G.seg.L + 2 && !G.smer;
 const kam = d => { G.smer = d; Z.zaboc(); Z.mnau(); };
 function vstup(k) {
-  if (k === 'P') return pauza(); if (k === 'C') return pohlad(); if ((stav !== 'hra' && stav !== 'test') || !G) return;
+  if (k === 'P') return pauza(); if (k === 'C') return rovina ? 0 : pohlad(); if (k === 'V') return stav === 'hra' || stav === 'test' ? prepni() : 0; if ((stav !== 'hra' && stav !== 'test') || !G) return;
   if (G.tah) return tukni();
+  if (rovina) { if (k === 'U') R.skoc(); if (k === 'D') R.dole(); return; }
   if (spredu) k = { L: 'R', R: 'L' }[k] || k; // beží k nám, jeho ľavá je naša pravá
   if (k === 'L' || k === 'R') { if (zona()) return kam(k); if (G.fall > 0) return; const n = clamp(G.lane + (k === 'L' ? -1 : 1), 0, 4); if (n !== G.lane) { G.lane = n; Z.uhyb(); } }
   if (k === 'U' && G.fall <= 0) { G.sl = 0; if (G.y <= .01) { G.vy = 10.4; Z.skok(); } else G.sm = .15; }
@@ -144,7 +147,7 @@ function padni(e) {
   if (e?.veh) { Z.trub(); e.v = 0; } if (e?.ped) { e.v = 0; e.hit = 1; Z.hromzi(); povedz(e.root, pick(HROM), 2.4, 2); } if (e) { e.hit = 1; if (!e.ped && !e.veh) e.root.rotation.x = -1.2; }
 }
 function krok(dt) {
-  cas += dt; const g = G.seg, L = g.L;
+  cas += dt; if (rovina) return R.krok(dt, cas); const g = G.seg, L = g.L;
   if (!g.kids && G.s > 25) { g.kids = {}; g.todo = g.tee ? ['L', 'R'] : ['S', 'L', 'R']; }
   if (g.todo?.length) { const d = g.todo.shift(), c = wpos(g, 0, L, V); g.kids[d] = usek(c.x, c.z, g.yaw + YAW[d]); }
   if (G.old && G.s > 52) zrusOld();
@@ -227,7 +230,7 @@ function doDavu(e) {
   e.hit = 1; e.v = 0; e.root.visible = false; const o = take(e.kind), n = G.dav.length; o.root.position.setFromMatrixPosition(e.root.matrixWorld); o.root.rotation.set(0, G.yaw, 0); o.root.visible = true; o.m.fall(0); scene.add(o.root);
   o.back = 4.2 + (n >> 1) * 1.7; o.bok = (n % 2 ? 1 : -1) * (.8 + random() * .5); G.dav.push(o); if (G.dav.length % 2 === 0) hlaska('Dav hromží! Fazuľky ×' + nas()); Z.hromzi(1);
 }
-function rozpustiDav(smiech) { for (const o of G.dav) { scene.remove(o.root); for (const b of bubbles) if (b.obj === o.root) { b.obj = null; b.t = 0; b.s.visible = false; } (pool[o.kind] ??= []).push(o); } G.dav.length = 0; }
+function rozpustiDav(smiech) { for (const o of G.dav) { o.root.removeFromParent(); o.obal?.removeFromParent(); o.vDave = 0; o.hit = 0; for (const b of bubbles) if (b.obj === o.root) { b.obj = null; b.t = 0; b.s.visible = false; } (pool[o.kind] ??= []).push(o); } G.dav.length = 0; }
 function davBezi(dt) {
   const p = pan.root.position, st = G.stopa, l = st[st.length - 1]; if (!l || Math.hypot(l.x - p.x, l.z - p.z) > .5) { st.push({ x: p.x, z: p.z, y: G.yaw }); if (st.length > 40) st.shift(); }
   for (const o of G.dav) {
@@ -239,7 +242,7 @@ function davBezi(dt) {
 // plné fazuľky: Fazuľka dobehne Škrabu a ťahajú sa o Tedyho
 function tahanie(dt) {
   const g = G.seg;
-  if (!G.tah) { if (G.fz < PLNE || G.fall > 0 || G.smer || G.y > 0 || g.L - G.s < 80 || G.s < 8 || G.autoE) return; G.tah = { t: 0, n: 0 }; G.sl = 0; G.boost = 0; terc.visible = false; $('tah').className = 'on'; Z.bonus(); povedz(pan.root, 'Mám ťa, Tedy!', 3.35, 1.5); return; }
+  if (!G.tah) { if (G.fz < PLNE || G.fall > 0 || (rovina ? !R.mozeTah() : G.smer || G.y > 0 || g.L - G.s < 80 || G.s < 8 || G.autoE)) return; G.tah = { t: 0, n: 0 }; G.sl = 0; G.boost = 0; terc.visible = false; $('tah').className = 'on'; Z.bonus(); povedz(pan.root, 'Mám ťa, Tedy!', 3.35, 1.5); return; }
   const h = G.tah; h.t += dt; h.n = max(0, h.n - dt * 1.6); $('tah').style.setProperty('--t', min(1, h.n / 13));
   if (h.n < 13 && h.t < 4.6) return;
   const vyhra = h.n >= 13; G.tah = null; G.fz = 0; G.safe = 2; $('tah').className = ''; Z.mnau();
@@ -307,7 +310,21 @@ function kamera(dt) {
   if (o) { const c = cos(o), q = sin(o); look.x = cam.position.x + lx * c + lz * q; look.z = cam.position.z - lx * q + lz * c; }
   cam.rotation.order = 'XYZ'; cam.lookAt(look); grass.position.x = clouds.position.x = p.x; grass.position.z = clouds.position.z = p.z;
 }
-function bubliny(dt) { for (const b of bubbles) if (b.t > 0) { b.t -= dt; b.obj?.getWorldPosition(b.s.position); b.s.position.y += b.h; const k = clamp(cam.position.distanceTo(b.s.position) * .34, 2.4, 6) * min(1, b.t * 6); b.s.scale.set(k, k * .344, 1); if (b.t <= 0) { b.s.visible = false; b.obj = null; } } }
+function bubliny(dt) { for (const b of bubbles) if (b.t > 0) { b.t -= dt; b.obj?.getWorldPosition(b.s.position); b.s.position.y += b.h * (rovina ? .8 : 1); const k = (rovina ? 3.9 : clamp(cam.position.distanceTo(b.s.position) * .34, 2.4, 6)) * min(1, b.t * 6); b.s.scale.set(k, k * .344, 1); if (b.t <= 0) { b.s.visible = false; b.obj = null; } } }
+
+/* ---------- prepínanie 3D a 2D ---------- */
+const drz = { L: 0, R: 0, U: 0, D: 0 }; // čo hráč práve drží
+R = makePlosina({ get G() { return G; }, tex, pan, skraba, pes, voditko, Z, take, vrat: e => { for (const b of bubbles) if (b.obj === e.root) { b.obj = null; b.t = 0; b.s.visible = false; } (pool[e.kind] ??= []).push(e); }, povedz, padni, koniec, hlaska, pridaj, tahanie, nas, HROM, drz });
+function rezim() { // životy, metre aj fazuľky ostávajú, zmení sa len svet
+  document.body.dataset.rezim = rovina ? '2d' : '3d'; $('b-2d').textContent = rovina ? '3D' : '2D'; $('b-2d').setAttribute('aria-label', rovina ? 'Prepnúť na 3D' : 'Prepnúť na 2D plošinovku');
+  $('tip').textContent = rovina ? 'Drž → a bež, ↑ skok, ↓ šmyk' : '← → uhni, ↑ skoč, ↓ šmyk'; for (const b of bubbles) { b.t = 0; b.obj = null; b.s.visible = false; (rovina ? R.scene : scene).add(b.s); }
+  if (!rovina) { for (const o of [pan, skraba, pes]) { scene.add(o.root); o.root.scale.setScalar(1); o.root.rotation.set(0, 0, 0); } scene.add(voditko); }
+}
+function prepni() {
+  if (G.tah || (G.fall > 0 && G.zivoty <= 0)) return; rozpustiDav(); G.fall = 0; G.y = G.vy = G.sl = 0; G.safe = 2.4; terc.visible = pas.visible = false; if (G.autoE) { G.autoE.hit = 1; G.autoE.root.visible = false; G.autoE = null; }
+  rovina = !rovina; try { localStorage.setItem('skraba-rezim', rovina ? '2d' : '3d'); } catch { } for (const q in drz) drz[q] = 0; rezim(); if (rovina) R.start(); else { R.koniecSveta(); G.stopa.length = 0; }
+  krok(.016); hlaska(rovina ? '2D plošinovka' : '3D naháňačka'); $('tip').className = 'on'; setTimeout(() => $('tip').className = '', 4000);
+}
 
 /* ---------- obrazovky ---------- */
 const srdce = '<svg viewBox="0 0 32 29"><path d="M16 27C6 19 2 14 2 9a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 5-4 10-14 18z"/></svg>';
@@ -327,8 +344,8 @@ function tabula() {
 // poradí, čo práve stlačiť: rozsvieti správne tlačidlo a pri prekážke cez celú ulicu to aj napíše
 const TL = { L: $('o-l'), R: $('o-r'), U: $('o-u'), D: $('o-d') };
 function rada() {
-  const z = zona() && G.fall <= 0 && !G.smer; let t = '', k = '';
-  if (z) t = G.seg.tee ? 'Zaboč!' : 'Zaboč alebo bež rovno'; else if (G.fall <= 0 && !G.tah && G.boost <= 0) {
+  const z = !rovina && zona() && G.fall <= 0 && !G.smer; let t = '', k = '';
+  if (rovina) [t, k] = R.rada(); else if (z) t = G.seg.tee ? 'Zaboč!' : 'Zaboč alebo bež rovno'; else if (G.fall <= 0 && !G.tah && G.boost <= 0) {
     const e = G.seg.ents.find(e => !e.hit && e.hw > 7 && e.s > G.s - .5 && e.s - G.s < G.v * 1.7);
     if (e) { const cas = (e.s - G.s) / max(G.v, 1); t = e.pod ? 'Popod prádlo: Šmyk ↓' : 'Cez plot: Skok ↑'; if (cas < (e.pod ? .75 : .5) && (e.pod ? G.sl <= 0 : G.y <= 0)) k = e.pod ? 'D' : 'U'; }
   }
@@ -337,24 +354,34 @@ function rada() {
 }
 const vy = [0, 1, 2, 3, 4].map(() => $('vystrahy').appendChild(document.createElement('i')));
 function vystrahy() { // čo sa blíži spoza spodného okraja
+  if (rovina) { const on = R.vystraha(); vy.forEach((el, l) => { el.className = on && l === 4 ? 'on' : ''; el.style.left = '92%'; }); return; }
   const g = G.seg; vy.forEach((el, l) => {
     const on = spredu && !G.tah && G.fall <= 0 && g.ents.some(e => !e.hit && !e.deco && !e.dog && e.v < -3 && abs(e.x - LANES[l]) < 1.4 && e.s - G.s > 14 && e.s - G.s < 14 + (G.v - e.v) * 1.1);
     el.className = on ? 'on' : ''; if (on) { wpos(g, LANES[l], G.s + 11, V).project(cam); el.style.left = clamp((V.x + 1) * 50, cam.aspect > 1 ? 24 : 6, cam.aspect > 1 ? 85 : 94) + '%'; }
   });
 }
+$('b-2d').onclick = e => { prepni(); e.currentTarget.blur(); };
 $('b-pohlad').onclick = e => { pohlad(); e.currentTarget.blur(); };
 $('start').onclick = $('znova').onclick = start; $('dalej').onclick = $('b-pauza').onclick = pauza;
 let ticho = false; $('b-zvuk').onclick = e => { ticho = !ticho; stlm(ticho); e.currentTarget.classList.toggle('off', ticho); e.currentTarget.setAttribute('aria-pressed', ticho); e.currentTarget.blur(); };
 const zmena = d => ev => { ev.preventDefault(); ev.stopPropagation(); vstup(d); }; for (const q in TL) TL[q].addEventListener('pointerdown', zmena(q));
-const KEY = { ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R', ArrowUp: 'U', KeyW: 'U', Space: 'U', ArrowDown: 'D', KeyS: 'D', KeyP: 'P', KeyC: 'C', Escape: 'P' };
-addEventListener('keydown', e => { const k = KEY[e.code]; if ((e.code === 'Enter' || e.code === 'Space') && (stav === 'menu' || stav === 'koniec') && !e.repeat) { e.preventDefault(); return start(); } if (!k) return; e.preventDefault(); if (!e.repeat) vstup(k); });
+// v 2D sa tlačidlá držia; palec môže skĺznuť z jednej šípky na druhú
+const prsty = new Map(), pust = id => { const q = prsty.get(id); if (q) { prsty.delete(id); drz[q] = 0; for (const v of prsty.values()) drz[v] = 1; } };
+for (const q in TL) TL[q].addEventListener('pointerdown', e => { if (TL[q].hasPointerCapture(e.pointerId)) TL[q].releasePointerCapture(e.pointerId); prsty.set(e.pointerId, q); drz[q] = 1; });
+addEventListener('pointermove', e => { const q = prsty.get(e.pointerId); if (q !== 'L' && q !== 'R') return; const n = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#ovl button'), k = n === TL.L ? 'L' : n === TL.R ? 'R' : q; if (k !== q) { pust(e.pointerId); prsty.set(e.pointerId, k); drz[k] = 1; } });
+for (const u of ['pointerup', 'pointercancel']) addEventListener(u, e => pust(e.pointerId));
+addEventListener('keyup', e => { const k = KEY[e.code]; if (k in drz) drz[k] = 0; }); addEventListener('blur', () => { prsty.clear(); for (const q in drz) drz[q] = 0; });
+const KEY = { ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R', ArrowUp: 'U', KeyW: 'U', Space: 'U', ArrowDown: 'D', KeyS: 'D', KeyP: 'P', KeyC: 'C', KeyV: 'V', Escape: 'P' };
+addEventListener('keydown', e => { const k = KEY[e.code]; if ((e.code === 'Enter' || e.code === 'Space') && (stav === 'menu' || stav === 'koniec') && !e.repeat) { e.preventDefault(); return start(); } if (!k) return; e.preventDefault(); if (k in drz) drz[k] = 1; if (!e.repeat) vstup(k); });
 let tx = 0, ty = 0, tid = null; const c = $('c');
-c.addEventListener('pointerdown', e => { if (G?.tah && stav === 'hra') return tukni(); tid = e.pointerId; tx = e.clientX; ty = e.clientY; });
-addEventListener('pointermove', e => { if (e.pointerId !== tid || G?.tah) return; const x = e.clientX - tx, y = e.clientY - ty; if (max(abs(x), abs(y)) < 30) return; vstup(abs(x) > abs(y) ? (x < 0 ? 'L' : 'R') : (y < 0 ? 'U' : 'D')); tx = e.clientX; ty = e.clientY; if (abs(x) > abs(y)) tid = null; });
-addEventListener('pointerup', () => tid = null); addEventListener('pointercancel', () => tid = null);
+c.addEventListener('pointerdown', e => { if (G?.tah && stav === 'hra') return tukni(); tid = e.pointerId; tx = e.clientX; ty = e.clientY; if (rovina) tah2 = 0; });
+let tah2 = 0; // v 2D: ťahaj prstom do strany a drž, ťukni a skočí
+addEventListener('pointermove', e => { if (e.pointerId !== tid || G?.tah) return; const x = e.clientX - tx, y = e.clientY - ty; if (rovina) { if (abs(x) > 22) { drz.R = x > 0 ? 1 : 0; drz.L = x < 0 ? 1 : 0; tah2 = 1; } if (abs(y) > 40) { vstup(y < 0 ? 'U' : 'D'); drz.U = y < 0 ? 1 : 0; ty = e.clientY; tah2 = 1; } return; } if (max(abs(x), abs(y)) < 30) return; vstup(abs(x) > abs(y) ? (x < 0 ? 'L' : 'R') : (y < 0 ? 'U' : 'D')); tx = e.clientX; ty = e.clientY; if (abs(x) > abs(y)) tid = null; });
+for (const u of ['pointerup', 'pointercancel']) addEventListener(u, e => { if (e.pointerId !== tid) return; tid = null; if (rovina) { drz.L = drz.R = 0; if (!tah2 && u === 'pointerup' && stav === 'hra') { drz.U = 1; vstup('U'); setTimeout(() => drz.U = 0, 220); } else drz.U = 0; } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && stav === 'hra') pauza(); });
 
-nova(); ukaz('menu'); let pred = performance.now();
-function snimka(t) { requestAnimationFrame(snimka); const dt = clamp((t - pred) / 1000, .001, .05); pred = t; if (stav === 'hra') { krok(dt); bubliny(dt); tabula(); } if (stav !== 'menu') renderer.render(scene, cam); }
+const kresli = () => rovina ? renderer.render(R.scene, R.cam) : renderer.render(scene, cam);
+rezim(); nova(); ukaz('menu'); let pred = performance.now();
+function snimka(t) { requestAnimationFrame(snimka); const dt = clamp((t - pred) / 1000, .001, .05); pred = t; if (stav === 'hra') { krok(dt); bubliny(dt); tabula(); } if (stav !== 'menu') kresli(); }
 krok(.016); requestAnimationFrame(snimka);
-window.__hra = { get G() { return G; }, krok, vstup, start, zona, get spredu() { return spredu; }, pohlad, render: () => { bubliny(.001); tabula(); renderer.render(scene, cam); }, renderer, scene, cam, pan, skraba, pes, T, stop: () => ukaz('test') };
+window.__hra = { get G() { return G; }, krok, vstup, start, zona, get spredu() { return spredu; }, pohlad, render: () => { bubliny(.001); tabula(); kresli(); }, get rovina() { return rovina; }, prepni, drz, R, renderer, scene, cam, pan, skraba, pes, T, stop: () => ukaz('test') };
