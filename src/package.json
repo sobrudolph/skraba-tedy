@@ -1,1 +1,0 @@
-{ "name": "skraba-tery", "private": true, "type": "module", "scripts": { "postav": "node postav.mjs" }, "dependencies": { "three": "0.188.0" }, "devDependencies": { "esbuild": "0.28.2" } }

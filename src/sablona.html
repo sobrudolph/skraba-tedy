@@ -1,61 +1,49 @@
 <!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8">
-<title>Škraba &amp; Tedy</title>
-<meta name="claude:search" content="Škraba &amp; Tedy je kreslená 3D naháňačka v slovenčine, nekonečný beh v štýle endless runner. Hráč ako pán Fazuľka naháňa po uliciach mačku Škrabu, ktorá ukradla medvedíka Tedyho, vyhýba sa autám a ľuďom, skáče, zabáča a počíta metre bez pádu. Hrubé čierne linky, farebné domy, ovládanie prstom alebo šípkami.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Škraba & Tedy</title>
 <style>
-*{box-sizing:border-box}:root{color-scheme:light;--k:#1d1b1c;--y:#f7de2f;--r:#e0352b}
-html,body{margin:0;height:100%;overflow:hidden;background:#8fd4f4;color:var(--k);font:700 17px/1.4 "Comic Sans MS","Chalkboard SE","Comic Neue","Comic Relief",cursive;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-button{font:inherit;color:inherit;cursor:pointer;border:4px solid var(--k);border-radius:18px;background:#fff;touch-action:manipulation}
-button:focus-visible{outline:4px solid #fff;outline-offset:3px}
-.big{background:var(--y);font-size:30px;padding:10px 38px;box-shadow:0 7px 0 var(--k)}.big:active{transform:translateY(5px);box-shadow:0 2px 0 var(--k)}
-#hud{position:fixed;inset:0;pointer-events:none;display:none}[data-stav=hra] #hud,[data-stav=pauza] #hud,[data-stav=test] #hud{display:block}
-#skore{position:absolute;top:48px;left:12px;white-space:nowrap;color:#fff;-webkit-text-stroke:6px var(--k);paint-order:stroke fill}
-#skore b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
-#zivoty{position:absolute;top:14px;left:12px;display:flex;flex-wrap:wrap;gap:3px;width:114px}#zivoty i{width:34px;transition:.4s}#zivoty svg{display:block;fill:var(--r);stroke:var(--k);stroke-width:3;stroke-linejoin:round}#zivoty .pryc svg{fill:#fff;opacity:.55}
-#tl{position:absolute;top:12px;right:12px;display:flex;gap:8px;pointer-events:auto}#tl button{width:46px;height:46px;padding:8px;border-radius:14px}#tl #b-2d{padding:0;font-size:18px;line-height:1;background:var(--y)}[data-rezim="2d"] #b-pohlad{display:none}[data-rezim="2d"] #tah{top:auto;bottom:max(10px,env(safe-area-inset-bottom))}#tl svg{display:block;width:100%;height:100%;fill:var(--k);stroke:var(--k);stroke-width:2;stroke-linecap:round}#b-zvuk .x{display:none}#b-zvuk.off .x{display:block}#b-zvuk.off .v{display:none}
-#boost{position:absolute;top:122px;left:12px;width:114px;height:18px;border:4px solid var(--k);border-radius:12px;background:#fff;overflow:hidden;opacity:0;transition:opacity .2s}#boost.on{opacity:1}#boost::before{content:"";position:absolute;inset:0;background:#f08bb0;transform-origin:left;transform:scaleX(var(--b,0))}
-#hlaska,#tip{position:absolute;opacity:0;transition:opacity .25s;text-align:center;background:var(--y);border:4px solid var(--k);border-radius:18px;padding:5px 14px;width:max-content}#hlaska{top:68px;right:12px;max-width:min(230px,56vw);font-size:17px;line-height:1.25}#tip{left:50%;transform:translateX(-50%);bottom:212px;background:#fff;max-width:92vw}#hlaska.on,#tip.on{opacity:1}
-#ovl{position:absolute;inset:auto 0 0;height:210px}#ovl button{position:absolute;pointer-events:auto;touch-action:none;width:84px;height:84px;padding:0;border-radius:50%;background:#ffffff38;border-color:#1d1b1c70;font-size:15px;line-height:1}#ovl button:active{background:#ffffffb3}
-#ovl svg{display:block;width:34px;height:34px;margin:0 auto;fill:var(--k);opacity:.75}#ovl span{display:block}
-#o-l{left:14px;bottom:52px}#o-r{left:106px;bottom:52px}#o-u{right:14px;bottom:112px}#o-d{right:14px;bottom:18px}
-#ovl button.teraz{background:var(--y);border-color:var(--k);animation:p .22s infinite alternate}#ovl button.teraz svg{opacity:1}#tah.on~#ovl{display:none}
-#rada{position:absolute;left:50%;bottom:236px;transform:translateX(-50%);display:none;background:var(--y);border:4px solid var(--k);border-radius:18px;padding:6px 18px;font-size:22px;white-space:nowrap}#rada.on{display:block}#rada.on~#tip{display:none}
-
-@keyframes p{to{transform:scale(1.13)}}
-#fr{display:flex;align-items:center;gap:7px;font-size:19px;margin-top:3px}#fr svg{width:17px;fill:#b5452c;stroke:var(--k);stroke-width:2.5}#fr em{-webkit-text-stroke:0;font-style:normal;background:var(--r);color:#fff;border-radius:8px;padding:0 7px}#fr em[hidden]{display:none}
-#plne{width:62px;height:14px;border:3px solid var(--k);border-radius:9px;overflow:hidden;background:#fff}#plne::before{content:"";display:block;height:100%;background:#b5452c;transform-origin:left;transform:scaleX(var(--f,0))}
-#vystrahy i{position:absolute;bottom:216px;width:44px;height:44px;margin-left:-22px;display:none;background:var(--r);border:4px solid var(--k);border-radius:50%;animation:p .25s infinite alternate}#vystrahy i.on{display:block}#vystrahy i::before{content:"!";display:block;color:#fff;font-size:27px;line-height:35px;text-align:center;font-style:normal}
-#tah{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);display:none;text-align:center;background:var(--y);border:5px solid var(--k);border-radius:24px;padding:10px 24px 16px;width:min(340px,90vw)}#tah.on{display:block}#tah.on~#tip{display:none}#tah b{display:block;font-size:30px;line-height:1.2}#tah div{height:24px;margin-top:8px;border:4px solid var(--k);border-radius:14px;background:#fff;overflow:hidden}#tah div::before{content:"";display:block;height:100%;background:var(--r);transform-origin:left;transform:scaleX(var(--t,0))}
-.ob{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;text-align:center;padding:20px}
-[data-stav=menu] #menu,[data-stav=pauza] #pauza,[data-stav=koniec] #koniec{display:flex}
-#menu{justify-content:space-between;background:#57b4e6;overflow:hidden}
-#menu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 78%}
-#menu>*{position:relative}h1{margin:1vh 0 0;font-size:clamp(46px,min(15vw,13vh),104px);line-height:.95;color:var(--y);-webkit-text-stroke:.16em var(--k);paint-order:stroke fill;transform:rotate(-3deg)}
-#dole{width:100%;max-width:560px}#dole p{margin:16px auto 0;background:#fff;border:4px solid var(--k);border-radius:16px;padding:8px 14px;font-size:15px}
-#pauza,#koniec{justify-content:center;background:#1d1b1c99}.karta{background:#fff;border:5px solid var(--k);border-radius:28px;padding:22px 26px 32px;width:min(400px,100%)}.karta h2{margin:0 0 10px;font-size:34px;line-height:1.1}
-.karta dl{display:grid;grid-template-columns:1fr auto;gap:4px 14px;text-align:left;margin:0 0 22px}.karta dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.karta .hl{font-size:24px}#novy{display:inline-block;background:var(--r);color:#fff;border-radius:12px;padding:2px 14px;margin:0 0 10px;transform:rotate(-2deg)}#novy[hidden]{display:none}
-@media(max-aspect-ratio:7/10){#menu{background:#85868e}#menu img{top:-17%;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}}
-
-@media(max-height:480px){.big{font-size:22px;padding:6px 26px}h1{font-size:44px}#dole p{margin-top:12px;font-size:13px}#ovl{zoom:.8}}
-@media(min-aspect-ratio:1/1){[data-rezim="2d"] #tah{left:72%}#hlaska{top:10px;right:auto;left:50%;transform:translateX(-50%);max-width:46vw}#vystrahy i{bottom:10px}#tip,#rada{bottom:64px}#menu img{width:52%;object-position:50% 84%;border-right:7px solid var(--k)}#menu{justify-content:center;gap:5vh;padding:20px 2vw 20px 54%}#menu h1{font-size:min(9.5vw,21vh)}}
-@media(prefers-reduced-motion:reduce){#ovl button.teraz{animation:none}}
-</style></head>
-<body data-stav="menu">
-<canvas id="c" aria-label="Hra: pán Fazuľka naháňa mačku Škrabu po uliciach"></canvas>
-<div id="hud">
-  <div id="zivoty" role="img"></div>
-  <div id="skore"><b><span id="metre">0</span> m</b><div id="fr"><svg viewBox="0 0 24 28"><path d="M9 2c7-2 12 4 10 10-1 4-1 4 0 7 1 6-7 9-12 5S3 14 5 9c0-3 1-6 4-7z"/></svg><span id="faz">0</span><div id="plne"></div><em id="nas" hidden></em></div></div>
-  <div id="tl"><button id="b-2d">2D</button><button id="b-pohlad" aria-label="Zmeniť pohľad"><svg viewBox="0 0 24 24"><path fill="none" d="M4 10a8 8 0 0 1 14-4M20 14a8 8 0 0 1-14 4"/><path d="M19 1v7h-7zM5 23v-7h7z"/></svg></button><button id="b-zvuk" aria-label="Vypnúť zvuk" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="v" fill="none" d="M16 8q3 4 0 8M19 5q5 7 0 14"/><path class="x" fill="none" d="M16 9l6 6M22 9l-6 6"/></svg></button><button id="b-pauza" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
-  <div id="boost"></div><div id="hlaska" role="status"></div>
-  <div id="rada"></div>
-  <div id="vystrahy" aria-hidden="true"></div><div id="tah"><b>Ťahaj Tedyho!</b><span>Ťukaj čo najrýchlejšie</span><div></div></div>
-  <div id="tip">← → uhni, ↑ skoč, ↓ šmyk</div>
-  <div id="ovl"><button id="o-l" aria-label="Doľava"><svg viewBox="0 0 24 24"><path transform="rotate(-90 12 12)" d="M12 2l10 11h-6v9H8v-9H2z"/></svg></button><button id="o-r" aria-label="Doprava"><svg viewBox="0 0 24 24"><path transform="rotate(90 12 12)" d="M12 2l10 11h-6v9H8v-9H2z"/></svg></button><button id="o-u"><svg viewBox="0 0 24 24"><path transform="rotate(0 12 12)" d="M12 2l10 11h-6v9H8v-9H2z"/></svg><span>Skok</span></button><button id="o-d"><svg viewBox="0 0 24 24"><path transform="rotate(180 12 12)" d="M12 2l10 11h-6v9H8v-9H2z"/></svg><span>Šmyk</span></button></div>
-</div>
-<section class="ob" id="menu"><img alt="Mačka Škraba uteká s medvedíkom Tedym, za ňou beží pán Fazuľka a pes" src="TITUL"><h1>Škraba<br>&amp; Tedy</h1><div id="dole"><button class="big" id="start">Naháňaj!</button><p>Škraba ukradla pánovi Fazuľkovi medvedíka Tedyho. Zbieraj fazuľky, a keď ich máš dosť, preťahuj sa s ňou o Tedyho!</p></div></section>
-<section class="ob" id="pauza"><div class="karta"><h2>Pauza</h2><p>Škraba si zatiaľ líže labku.</p><button class="big" id="dalej">Bežíme ďalej</button></div></section>
-<section class="ob" id="koniec"><div class="karta"><h2>Škraba ušla!</h2><span id="novy" hidden>Nový rekord!</span><dl><dt class="hl">Bez pádu</dt><dd class="hl" id="v-naj"></dd><dt>Fazuľky</dt><dd id="v-faz"></dd><dt>Spolu prebehnuté</dt><dd id="v-spolu"></dd><dt>Tvoj rekord</dt><dd id="v-rek"></dd></dl><button class="big" id="znova">Ešte raz!</button></div></section>
-<script>/*HRA*/</script>
-</body></html>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#eef7fb;touch-action:none;user-select:none;-webkit-user-select:none}
+body{font-family:'Segoe Print','Chalkboard SE','Comic Sans MS',casual,cursive;color:#26262b}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.g{position:fixed;width:var(--g);height:var(--g);background:center/100% no-repeat;border:0;padding:0;opacity:.88;cursor:pointer;touch-action:none;transform:scale(var(--x,1),var(--y,1))}
+.g.on{opacity:1;transform:scale(calc(var(--x,1)*.9),calc(var(--y,1)*.9))}
+.g b{position:absolute;left:0;right:0;bottom:9%;display:none;font:700 15px/1 sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;transform:scale(var(--x,1),var(--y,1))}
+#hore{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));display:flex;gap:8px}
+#hore button{width:44px;height:44px;border:3px solid #26262b;border-radius:13px 16px 12px 17px;background:#fffdf6;padding:6px;cursor:pointer}
+#hore svg{display:block;width:100%;height:100%;fill:none;stroke:#26262b;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.skry{display:none!important}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) calc(max(14px,2.5vw) + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(max(14px,2.5vw) + env(safe-area-inset-left));pointer-events:none}
+#logo{width:min(36vw,520px);padding:4% 3% 3%;line-height:0;text-align:center;background:center/100% 100% no-repeat}
+#logo img{width:76%}#logo img+img{margin-top:-10%}
+#otoc{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#eef7fb;text-align:center;font-size:24px;line-height:1.4;padding:24px}
+#otoc svg{width:150px;height:150px;fill:#fffdf6;stroke:#26262b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#otoc g{transform-origin:32px 32px;animation:o 2.4s ease-in-out infinite}
+@keyframes o{0%,25%{transform:rotate(0)}60%,90%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (orientation:portrait){#otoc{display:flex}}
+.karta{pointer-events:auto;background:#fffdf6;border:4px solid #26262b;border-radius:22px 28px 20px 30px;padding:12px 16px 14px;width:min(360px,94vw);text-align:center;box-shadow:5px 6px 0 #0002}
+.karta h2{margin:0 0 4px;font-size:25px}.karta p{margin:3px 0 8px;font-size:15px;line-height:1.45}
+.rad{display:flex;gap:10px;justify-content:center}
+.t{flex:1;max-width:190px;min-height:54px;border:0;background:center/100% 100% no-repeat;font:700 19px/1.1 inherit;font-family:inherit;color:#fff;text-shadow:0 0 4px #000a,0 1px 2px #000;cursor:pointer;padding:6px 8px}
+.t small{display:block;font-size:13px}
+.t:focus-visible,#hore button:focus-visible{outline:3px solid #2467c9;outline-offset:2px}
+#okno{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff6}
+.velke{font-size:52px;line-height:1.15;color:#d42f28;font-weight:700}
+.kl{display:none}
+@media (hover:hover) and (pointer:fine){.kl{display:block}.g b{display:block}}
+.karta{width:min(33vw,390px);min-width:236px}#okno .karta{width:360px}
+@media (max-height:480px){.karta p{font-size:12.5px;margin:2px 0 6px}.karta h2{font-size:20px}.karta{padding:8px 12px 10px}.t{font-size:16px;min-height:48px}.velke{font-size:40px}#menu .karta{margin-top:46px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ovl">
+<button class="g" data-r="0" aria-label="vľavo hore"><b>Q</b></button><button class="g" data-r="1" aria-label="vpravo hore" style="--x:-1"><b>P</b></button>
+<button class="g" data-r="2" aria-label="vľavo dole" style="--y:-1"><b>A</b></button><button class="g" data-r="3" aria-label="vpravo dole" style="--x:-1;--y:-1"><b>L</b></button></div>
+<div id="menu"><div id="logo"><img id="l1" alt="Škraba"><img id="l2" alt="&amp; Tedy"></div>
+<div class="karta"><p>Škraba hádže Tedyho zo štyroch okien. <b>Nastav kôš tam, kam sa kotúľa!</b> Tri krížiky a je koniec. Keď vykúka pes, pomôže ti – chyba je len za pol.</p>
+<div class="rad"><button class="t A" id="ga">Hra A<small>ľahšia</small></button><button class="t B" id="gb">Hra B<small>ťažšia</small></button></div>
+<p class="kl" style="margin:8px 0 0">Klávesy: Q, A vľavo · P, L vpravo · alebo šípky</p></div></div>
+<div id="okno" class="skry"><div class="karta"><h2 id="on"></h2><div class="velke" id="os"></div><p id="ot"></p><div class="rad"><button class="t A" id="o1"></button><button class="t B" id="o2">Menu</button></div></div></div>
+<div id="hore"><button id="zv" aria-label="zvuk"></button><button id="pa" aria-label="pauza"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<div id="otoc"><svg viewBox="0 0 64 64"><g><rect x="19" y="7" width="26" height="50" rx="5"/><path d="M29 51h6" fill="none"/></g></svg><div>Otoč mobil na šírku,<br>Tedy už letí!</div></div>
+<script>const OBR=/*OBR*/;</script>
+<script>/*HRA*/</script></body></html>
